@@ -118,7 +118,7 @@
       "skipped": "missing /mnt/nvme/models/Qwen3.5-0.8B"
     }
   },
-  "visual_qa_png": "/home/orwel/dev_genius/experiments/kernals/results/w10_14_15_20261221/w10_21b_prod_vae_ostris_showdown_qa.png",
+  "visual_qa_png": "results/w10_21b_prod_vae_ostris_showdown_qa.png",
   "elapsed_s": 38.24,
   "certifies_zero_unknowns": false
 }

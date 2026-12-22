@@ -54,12 +54,15 @@ def check_sha256_sums() -> None:
 
 def check_public_hygiene() -> None:
     banned = [re.compile(r"\bwalk\s+the\s+dogs?\b", re.I), re.compile(r"\b4\s+dogs?\b", re.I), re.compile(r"\bdog-[0-9]\b", re.I)]
-    for fn in ("README.md", "ACKNOWLEDGEMENTS.md", "verify_visual_diphthongs.py"):
+    for fn in ("README.md", "ACKNOWLEDGEMENTS.md", "verify_visual_diphthongs.py", "visual_diphthongs/residual_lattice_gate.py"):
         txt = (REPO / fn).read_text()
         for pat in banned:
             if pat.search(txt):
                 raise AssertionError(f"Public-copy hygiene violation in {fn}: {pat.pattern}")
-    print("  [HYGIENE] Public-copy Rule-7b clean (0 violations)")
+    for p in REPO.rglob("*.json"):
+        if ".git" not in p.parts:
+            assert "/home/" not in p.read_text(encoding="utf-8", errors="ignore"), f"Home path leak in {p}"
+    print("  [HYGIENE] Public-copy Rule-7b + zero home-path JSON check clean (0 violations)")
 
 
 def check_live_layer0_math() -> None:
@@ -88,6 +91,23 @@ def check_live_layer0_math() -> None:
     assert bad_s2["pass_gate"] is False and bad_s2["nyquist_corner_z"] > 100.0, f"Missed stride-2 checkerboard: {bad_s2}"
     bad_1d = residual_lattice_gate_np(base_f + 0.04 * np.cos(2.0 * math.pi * yy / 4.0), base_f)
     assert bad_1d["z_axial"] > clean_g["z_axial"] * 10.0, f"Missed 1D banding: {bad_1d}"
+    # Hardening tests (v2.1): odd-H=63 exact reflection + Nyquist guard, joint HDR scaling (1.6 vs 1.0), NaN & <16 fail-closed
+    yy63, xx63 = np.mgrid[0:63, 0:63]
+    b63 = 0.5 + 0.2 * np.sin(2.0 * math.pi * xx63 / 17.0)
+    g63_chk = residual_lattice_gate_np(b63 + 0.04 * np.cos(2.0 * math.pi * xx63 / 4.0) * np.cos(2.0 * math.pi * yy63 / 4.0), b63)
+    assert g63_chk["nyquist_corner_z"] == 0.0 and g63_chk["pass_gate"] is False, f"Odd-H=63 stride-4 failed: {g63_chk}"
+    # Joint HDR overshoot: base in [0,1], out adds smooth Gaussian bump peaking at 1.6 -> must NOT divide out by 255
+    hdr_bump = 0.9 * np.exp(-(((xx - 32.0) ** 2 + (yy - 32.0) ** 2) / (2.0 * 10.0 ** 2)))
+    hdr_out = base_f + hdr_bump + 0.01 * rng.normal(size=(64, 64))
+    assert float(hdr_out.max()) > 1.5 and float(base_f.max()) <= 1.0
+    g_hdr = residual_lattice_gate_np(hdr_out, base_f)
+    assert g_hdr["pass_gate"] is True, f"Joint HDR overshoot failed: {g_hdr}"
+    for bad_in in (np.full((64, 64), np.nan), np.zeros((12, 12))):
+        try:
+            residual_lattice_gate_np(bad_in, np.zeros_like(bad_in))
+            raise AssertionError("Expected fail-closed ValueError")
+        except ValueError:
+            pass
     torch_note = "torch=skip"
     try:
         import torch
