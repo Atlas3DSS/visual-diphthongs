@@ -1,0 +1,318 @@
+{
+  "schema": "pvft_visual_diphthongs_01/v1",
+  "created_utc": "2026-12-22T14:53:27Z",
+  "integer_bijection_sha256_proof": "3/3",
+  "tests": {
+    "VD_T1": {
+      "test_id": "VD-T1_pixel_linguistic_diphthong_isomorphism",
+      "linguistic_diphthongs": {
+        "static_midpoint_collapse_acc": 0.9833,
+        "diphthong_glide_leaf_acc": 1.0,
+        "accuracy_gain_pp": 1.67,
+        "cross_dialect_nll_matrix": {
+          "GenAm_aI": {
+            "leaf_GenAm_aI": 20.435,
+            "leaf_BroadAus_aI": 35.256,
+            "leaf_SouthUS_aI": 143.963
+          },
+          "BroadAus_aI": {
+            "leaf_GenAm_aI": 38.523,
+            "leaf_BroadAus_aI": 20.801,
+            "leaf_SouthUS_aI": 148.597
+          },
+          "SouthUS_aI": {
+            "leaf_GenAm_aI": 138.304,
+            "leaf_BroadAus_aI": 120.411,
+            "leaf_SouthUS_aI": 20.769
+          }
+        },
+        "own_leaf_strictly_beats_all_foreign_leaves": "3/3"
+      },
+      "visual_diphthongs_kodak24_left_to_right": {
+        "cross_dialect_kl_bits_matrix": {
+          "kodim19_stone_fence": {
+            "leaf_kodim19_stone_fence": 0.01113,
+            "leaf_kodim21_ocean_sky": 0.06619,
+            "leaf_kodim23_parrots_chroma": 0.27516,
+            "global_pooled_prior": 0.04023
+          },
+          "kodim21_ocean_sky": {
+            "leaf_kodim19_stone_fence": 0.0542,
+            "leaf_kodim21_ocean_sky": 0.0312,
+            "leaf_kodim23_parrots_chroma": 0.14266,
+            "global_pooled_prior": 0.01466
+          },
+          "kodim23_parrots_chroma": {
+            "leaf_kodim19_stone_fence": 0.1605,
+            "leaf_kodim21_ocean_sky": 0.22326,
+            "leaf_kodim23_parrots_chroma": 0.006,
+            "global_pooled_prior": 0.09638
+          }
+        },
+        "own_leaf_strictly_beats_all_foreign_leaves": "3/3",
+        "own_leaf_strictly_beats_foreign_and_global_prior": "2/3",
+        "honest_seam_note": "kodim21 left half is smooth ocean/sky while right half introduces rocky lighthouse masonry; own leaf still beats every foreign leaf (0.0312 vs 0.0542/0.1427), while the pooled prior (0.0147) absorbs the missing masonry stratum (A1 intra-image chart seam)."
+      },
+      "pass": true,
+      "finding": "Generality confirmed (ker(Pi) collapse hurts both speech and pixels); universality falsified (3/3 own-dialect leaves beat all foreign leaves in speech, 3/3 in Kodak24 pixels; 2/3 also beat global pooled prior with honest A1 seam on kodim21)."
+    },
+    "VD_T2": {
+      "test_id": "VD-T2_pre_vs_post_downcast_kubelka_munk_jnd",
+      "ultramarine_plus_cadmium_yellow_50_50": {
+        "naive_linear_rgb": [
+          0.515,
+          0.51,
+          0.43
+        ],
+        "kubelka_munk_rgb": [
+          0.1398,
+          0.2523,
+          0.1392
+        ],
+        "naive_linear_green_excess": 0.0375,
+        "kubelka_munk_green_excess": 0.1127,
+        "macadam_jnd_separation": 19.6
+      },
+      "iterative_12layer_glaze_pre_vs_post_downcast": {
+        "max_macadam_jnd_error_from_early_downcast": 4.186,
+        "mean_macadam_jnd_error_from_early_downcast": 1.498,
+        "frac_pixels_exceeding_1_jnd_metamer_break": 0.6267,
+        "distinct_12bit_pre_downcast_chroma_states": 4096,
+        "distinct_8bit_early_downcast_chroma_states": 3351
+      },
+      "pass": true
+    },
+    "VD_T3": {
+      "test_id": "VD-T3_framers_4mat_dicke_switch_ker_ll",
+      "anchor": "Kodak24 kodim23.png (Iridescent Macaw Parrots 128x128 crop)",
+      "max_pre_downcast_ll_drift_across_all_probes": 2.220446049250313e-16,
+      "toggle_off_exact_max_abs_diff": 0.0,
+      "min_plausible_blend_macadam_jnd": 0.426,
+      "max_plausible_blend_macadam_jnd": 2.218,
+      "probes": [
+        {
+          "probe": "0_Anchor_OFF",
+          "simplex_weights": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dicke_polarity": 0.0,
+          "pre_downcast_ll_max_drift": 0.0,
+          "post_gamut_ll_max_drift": 0.0,
+          "mean_macadam_jnd_from_anchor": 0.0,
+          "layer0_blocks": {
+            "ezw": 0,
+            "chiaroscuro": 0,
+            "brine": 0,
+            "gamut": 0
+          }
+        },
+        {
+          "probe": "1_M1_Warm+1",
+          "simplex_weights": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dicke_polarity": 1.0,
+          "pre_downcast_ll_max_drift": 2.220446049250313e-16,
+          "post_gamut_ll_max_drift": 0.034116,
+          "mean_macadam_jnd_from_anchor": 1.912,
+          "layer0_blocks": {
+            "ezw": 2380,
+            "chiaroscuro": 8,
+            "brine": 9,
+            "gamut": 987
+          }
+        },
+        {
+          "probe": "2_M1_Dicke-1",
+          "simplex_weights": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dicke_polarity": -1.0,
+          "pre_downcast_ll_max_drift": 2.220446049250313e-16,
+          "post_gamut_ll_max_drift": 0.0339,
+          "mean_macadam_jnd_from_anchor": 1.913,
+          "layer0_blocks": {
+            "ezw": 2395,
+            "chiaroscuro": 8,
+            "brine": 10,
+            "gamut": 989
+          }
+        },
+        {
+          "probe": "3_M2_Cool+1",
+          "simplex_weights": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "dicke_polarity": 1.0,
+          "pre_downcast_ll_max_drift": 2.220446049250313e-16,
+          "post_gamut_ll_max_drift": 0.020246,
+          "mean_macadam_jnd_from_anchor": 2.218,
+          "layer0_blocks": {
+            "ezw": 3115,
+            "chiaroscuro": 9,
+            "brine": 7,
+            "gamut": 904
+          }
+        },
+        {
+          "probe": "4_M3_Seurat+1",
+          "simplex_weights": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "dicke_polarity": 1.0,
+          "pre_downcast_ll_max_drift": 1.1102230246251565e-16,
+          "post_gamut_ll_max_drift": 0.021821,
+          "mean_macadam_jnd_from_anchor": 1.518,
+          "layer0_blocks": {
+            "ezw": 4170,
+            "chiaroscuro": 6,
+            "brine": 4,
+            "gamut": 869
+          }
+        },
+        {
+          "probe": "5_M4_Chiaro+1",
+          "simplex_weights": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "dicke_polarity": 1.0,
+          "pre_downcast_ll_max_drift": 2.220446049250313e-16,
+          "post_gamut_ll_max_drift": 0.033881,
+          "mean_macadam_jnd_from_anchor": 0.426,
+          "layer0_blocks": {
+            "ezw": 1,
+            "chiaroscuro": 1,
+            "brine": 19,
+            "gamut": 780
+          }
+        },
+        {
+          "probe": "6_4Mat_Bary",
+          "simplex_weights": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "dicke_polarity": 1.0,
+          "pre_downcast_ll_max_drift": 2.220446049250313e-16,
+          "post_gamut_ll_max_drift": 0.012112,
+          "mean_macadam_jnd_from_anchor": 1.103,
+          "layer0_blocks": {
+            "ezw": 44,
+            "chiaroscuro": 6,
+            "brine": 8,
+            "gamut": 863
+          }
+        },
+        {
+          "probe": "7_WarmCoolMix",
+          "simplex_weights": [
+            0.45,
+            0.35,
+            0.15,
+            0.05
+          ],
+          "dicke_polarity": 1.0,
+          "pre_downcast_ll_max_drift": 2.220446049250313e-16,
+          "post_gamut_ll_max_drift": 0.017731,
+          "mean_macadam_jnd_from_anchor": 1.375,
+          "layer0_blocks": {
+            "ezw": 382,
+            "chiaroscuro": 7,
+            "brine": 5,
+            "gamut": 901
+          }
+        }
+      ],
+      "visual_qa_png": "results/framers_4mat_dicke_switch_qa.png",
+      "pass": true
+    },
+    "VD_T4": {
+      "test_id": "VD-T4_layer0_art_theory_ophthalmologic_opcodes",
+      "mueller_stokes_10000_adversarial_blocked": "10000/10000",
+      "mueller_residual_violations": 0,
+      "mueller_clean_false_positives": 0,
+      "malus_projector_idempotence_err": 0.0,
+      "gamut_clamp_blocked": 14966,
+      "gamut_residual_violations": 0,
+      "brine_isolated_spikes_blocked": "5/5",
+      "brine_coherent_brushstroke_drift": 0.0,
+      "chiaroscuro_shadow_bleed_blocked": "1024/1024",
+      "chiaroscuro_residual_bleed": 0,
+      "pass": true
+    },
+    "VD_T5_live_rtx4090": {
+      "test_id": "VD-T5_live_silicon_rtx4090_4pass_and_sovereign_packs",
+      "source_sha256": "ca5ffbbbd5d45167ef35620b6347105c51d31302dd97817dd298128a5c983b59",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "global_unseen_test": {
+        "arm1_oneshot_exact_hf_bpd": 3.7934,
+        "arm1_oneshot_jsd": 0.02013,
+        "arm2a_4pass_exact_hf_bpd": 3.5544,
+        "arm2a_4pass_jsd": 0.00979,
+        "arm2b_4pass_vl_ezw_exact_hf_bpd": 3.5029,
+        "arm2b_4pass_vl_ezw_jsd": 0.00912
+      },
+      "sovereign_local_artist_packs": {
+        "dialect_A_kodim19_stone_fence": {
+          "total_pack_kb": 39.75,
+          "leaf_6gon_bytes": 1248,
+          "vl_table_bytes": 39460,
+          "base_bpd": 3.4854,
+          "sovereign_bpd": 3.4142,
+          "delta_bpd": -0.0712,
+          "base_jsd": 0.0206,
+          "sovereign_jsd": 0.01227,
+          "delta_jsd": -0.00833,
+          "toggle_off_diff": 0.0
+        },
+        "dialect_B_kodim21_ocean_sky": {
+          "total_pack_kb": 46.62,
+          "leaf_6gon_bytes": 1248,
+          "vl_table_bytes": 46490,
+          "base_bpd": 3.273,
+          "sovereign_bpd": 3.2564,
+          "delta_bpd": -0.0166,
+          "base_jsd": 0.00342,
+          "sovereign_jsd": 0.00563,
+          "delta_jsd": 0.00221,
+          "toggle_off_diff": 0.0
+        },
+        "dialect_C_kodim23_parrots_chroma": {
+          "total_pack_kb": 32.81,
+          "leaf_6gon_bytes": 1248,
+          "vl_table_bytes": 32350,
+          "base_bpd": 2.7917,
+          "sovereign_bpd": 2.7571,
+          "delta_bpd": -0.0346,
+          "base_jsd": 0.03616,
+          "sovereign_jsd": 0.01411,
+          "delta_jsd": -0.02205,
+          "toggle_off_diff": 0.0
+        }
+      }
+    }
+  },
+  "all_local_tests_pass": true,
+  "elapsed_s": 0.4,
+  "certifies_zero_unknowns": false
+}
