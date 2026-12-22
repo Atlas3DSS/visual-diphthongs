@@ -1,0 +1,87 @@
+{
+  "schema": "w10_22e_v2_native_nyquist_lattice_gate/v1",
+  "created_utc": "2026-12-22T21:43:51Z",
+  "certifies_zero_unknowns": false,
+  "toggle_off_err": 0.0,
+  "elapsed_s": 1.25,
+  "s0_killed_in_v1": [
+    "Pixel-space smooth-region masking before FFT: killed (convolved edges into 244.9 fake sidelobes, broke 7 VAEs to 3/7).",
+    "Fixed r<=0.48 cutoff: killed (blind to stride-2 checkerboard at Nyquist corner r=0.7071 -> AUROC 0.532 -> fixed to 1.0000).",
+    "Evaluating on 3x nearest-neighbor upscaled QA plates: killed (upscaler injects fake (1/3,1/3) pixel-boundary spikes)."
+  ],
+  "kodak24_native_1x": {
+    "n_faithful": 24,
+    "faithful_mean_z4": 15.42,
+    "faithful_max_z4": 54.26,
+    "pooled_96_checker_auroc": 0.99,
+    "per_stride_auroc": {
+      "2": 1.0,
+      "3": 1.0,
+      "4": 0.9965,
+      "6": 0.9635
+    },
+    "1d_banding_z_axial_auroc": 0.9557
+  },
+  "real_7_vaes_native_1x": {
+    "v2_strictly_cleaner_count": "6/7",
+    "v2_all_below_20_clean_floor": "7/7",
+    "per_vae": [
+      {
+        "vae": "flux2",
+        "gt_minus_base_z4": 5.38,
+        "v1_z4": 22.52,
+        "v2_z4": 5.5,
+        "v1_over_v2_x": 4.09,
+        "v2_passes_clean_floor_lt20": true
+      },
+      {
+        "vae": "qwen2p1",
+        "gt_minus_base_z4": 4.61,
+        "v1_z4": 7.73,
+        "v2_z4": 8.76,
+        "v1_over_v2_x": 0.88,
+        "v2_passes_clean_floor_lt20": true
+      },
+      {
+        "vae": "wan_v2_rgb",
+        "gt_minus_base_z4": 40.18,
+        "v1_z4": 305.81,
+        "v2_z4": 13.69,
+        "v1_over_v2_x": 22.34,
+        "v2_passes_clean_floor_lt20": true
+      },
+      {
+        "vae": "minimax_h3",
+        "gt_minus_base_z4": 9.08,
+        "v1_z4": 16.09,
+        "v2_z4": 7.39,
+        "v1_over_v2_x": 2.18,
+        "v2_passes_clean_floor_lt20": true
+      },
+      {
+        "vae": "sdxl_fp32",
+        "gt_minus_base_z4": 7.55,
+        "v1_z4": 20.35,
+        "v2_z4": 15.18,
+        "v1_over_v2_x": 1.34,
+        "v2_passes_clean_floor_lt20": true
+      },
+      {
+        "vae": "sd15_mse",
+        "gt_minus_base_z4": 8.21,
+        "v1_z4": 37.84,
+        "v2_z4": 16.12,
+        "v1_over_v2_x": 2.35,
+        "v2_passes_clean_floor_lt20": true
+      },
+      {
+        "vae": "ostris_di16",
+        "gt_minus_base_z4": 5.01,
+        "v1_z4": 8.28,
+        "v2_z4": 6.54,
+        "v1_over_v2_x": 1.27,
+        "v2_passes_clean_floor_lt20": true
+      }
+    ]
+  }
+}

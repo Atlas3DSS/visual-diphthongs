@@ -29,6 +29,10 @@ from visual_diphthongs.layer0_opcodes import (
     rgb_to_ycocg_r,
     ycocg_r_to_rgb,
 )
+from visual_diphthongs.residual_lattice_gate import (
+    residual_lattice_gate_np,
+    residual_lattice_loss_torch,
+)
 
 
 def check_sha256_sums() -> None:
@@ -72,7 +76,35 @@ def check_live_layer0_math() -> None:
     out, n_blk, idem = op_mueller_polarizer_gate(stokes, angle_rad=math.pi / 5.0)
     assert n_blk == 2, f"Expected 2 Stokes blocks, got {n_blk}"
     assert idem < 1e-15, f"Malus idempotence failed: {idem}"
-    print(f"  [LAYER0] Exact bijection 0 err | get_type_hints OK | Mueller 2/2 blocked | Malus ||M^2-M||={idem:.2e}")
+
+    # Verify hardened native-1x full-Nyquist residual lattice gate + Toggle-OFF = 0.0
+    yy, xx = np.mgrid[0:64, 0:64]
+    base_f = 0.5 + 0.2 * np.sin(2.0 * math.pi * xx / 17.0) * np.cos(2.0 * math.pi * yy / 23.0)
+    off_g = residual_lattice_gate_np(base_f + 0.1, base_f, enabled=False)
+    assert off_g["z_4fold"] == 0.0 and off_g["z_axial"] == 0.0 and off_g["pass_gate"] is True
+    clean_g = residual_lattice_gate_np(base_f + 0.01 * rng.normal(size=(64, 64)), base_f)
+    assert clean_g["pass_gate"] is True, f"Clean noise failed lattice gate: {clean_g}"
+    bad_s2 = residual_lattice_gate_np(base_f + 0.03 * ((-1.0) ** (xx + yy)), base_f)
+    assert bad_s2["pass_gate"] is False and bad_s2["nyquist_corner_z"] > 100.0, f"Missed stride-2 checkerboard: {bad_s2}"
+    bad_1d = residual_lattice_gate_np(base_f + 0.04 * np.cos(2.0 * math.pi * yy / 4.0), base_f)
+    assert bad_1d["z_axial"] > clean_g["z_axial"] * 10.0, f"Missed 1D banding: {bad_1d}"
+    torch_note = "torch=skip"
+    try:
+        import torch
+
+        tb = torch.tensor(base_f, dtype=torch.float32)[None, None, :, :]
+        to = (tb + 0.03 * torch.tensor((-1.0) ** (xx + yy), dtype=torch.float32)[None, None, :, :]).detach().requires_grad_(True)
+        assert float(residual_lattice_loss_torch(to, tb, enabled=False).item()) == 0.0
+        loss = residual_lattice_loss_torch(to, tb, enabled=True)
+        loss.backward()
+        assert float(loss.item()) > 1.0 and torch.isfinite(to.grad).all() and float(to.grad.abs().max().item()) > 0.0
+        torch_note = f"torch_loss={loss.item():.2f} grad=OK"
+    except ImportError:
+        pass
+    print(
+        f"  [LAYER0] Exact bijection 0 err | get_type_hints OK | Mueller 2/2 blocked | Malus ||M^2-M||={idem:.2e} | "
+        f"LatticeGate clean={clean_g['z_4fold']:.1f} vs s2={bad_s2['nyquist_corner_z']:.1f} ({torch_note})"
+    )
 
 
 def check_results_json() -> None:
@@ -98,9 +130,14 @@ def check_results_json() -> None:
         "results/w10_21b_prod_vae_killer_plato_leaf_showdown_bw.json",
         "results/w10_21c_v2_visual_diphthongs_v100.json",
         "results/w10_21d_curve_diphthongs_percussion_4090.json",
+        "results/w10_22e_v2_native_nyquist_lattice_gate.json",
     ):
         obj = json.loads((REPO / rel).read_text())
         assert obj["certifies_zero_unknowns"] is False, f"{rel} missing certifies_zero_unknowns=false"
+    w22e = json.loads((REPO / "results/w10_22e_v2_native_nyquist_lattice_gate.json").read_text())
+    assert w22e["toggle_off_err"] == 0.0
+    assert w22e["kodak24_native_1x"]["pooled_96_checker_auroc"] >= 0.98
+    assert w22e["real_7_vaes_native_1x"]["v2_all_below_20_clean_floor"] == "7/7"
     w21b = json.loads((REPO / "results/w10_21b_prod_vae_killer_plato_leaf_showdown_bw.json").read_text())
     assert w21b["results"]["path_b1_flux2_plus_atlas_6gon_leaf"]["toggle_off_max_abs_diff"] == 0.0
     assert w21b["results"]["path_b1_ostris_di16_plus_atlas_6gon_leaf"]["toggle_off_max_abs_diff"] == 0.0

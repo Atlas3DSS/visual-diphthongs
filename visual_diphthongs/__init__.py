@@ -19,6 +19,10 @@ from .layer0_opcodes import (
     op_brine_nogood_block,
     framers_4mat_dicke_ker_ll_blend,
 )
+from .residual_lattice_gate import (
+    residual_lattice_gate_np,
+    residual_lattice_loss_torch,
+)
 
 __all__ = [
     "rgb_to_ycocg_r",
@@ -35,4 +39,6 @@ __all__ = [
     "op_mueller_polarizer_gate",
     "op_brine_nogood_block",
     "framers_4mat_dicke_ker_ll_blend",
+    "residual_lattice_gate_np",
+    "residual_lattice_loss_torch",
 ]

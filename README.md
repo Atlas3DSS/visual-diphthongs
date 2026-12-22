@@ -87,4 +87,12 @@ python3 -B -W error verify_visual_diphthongs.py --strict-sums
 ## 6. What This Does NOT Claim
 - Every atomic mathematical/optical/art-theory primitive is pre-2009 prior art credited in [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md); `"Plato's Key"` was coined by Stanford Hazy Research.
 - `W10-21A/C/D` train on `32x32` patches of `Kodak24` (`18` train / `6` unseen test), not a full `1024x1024` text-to-image foundation model.
+## Hardened Native-`1x` Residual Lattice Gate (`W10-22E v2`, `Toggle-OFF = 0.0`)
+
+`visual_diphthongs/residual_lattice_gate.py` provides both a zero-parameter NumPy QA/CI gate (`residual_lattice_gate_np`) and a differentiable PyTorch QAT regularizer (`residual_lattice_loss_torch`) operating strictly on native-`1x` intervention residuals $\Delta x = T(x) - x_{\text{base}}$ with a clean Hann window, full 2D Nyquist coverage (`r in [0.10, 0.715]` + self-conjugate `P[0,0]`), 4-fold symmetry $\min(W(u,v), W(u,-v))$, and companion 1D axial-comb witness (`results/w10_22e_v2_native_nyquist_lattice_gate.json`):
+
+- **Kodak24 (`24` faithful blur restorations including shutters/bricks/fences vs `96` subtle `3/255` checkerboards across strides `2, 3, 4, 6`):** **`AUROC = 0.9900`** (`s2 = 1.0000`, `s3 = 1.0000`, `s4 = 0.9965`, `s6 = 0.9635`); `z_axial` catches 1D scanline banding at **`AUROC = 0.9557`**.
+- **All `7` real VAEs (`W10-21E v1` vs `v2` at native `1x` pixels):** `7/7` clean `v2` keys pass `z_4fold < 20.0` (`max = 16.1`), separating `wan_alpha_v2_vae_rgb` parrot-cheek checkerboard `305.81 -> 13.69` (**`22.34x`**).
+- **Honest `S = 0` kills recorded in `v1 -> v2`:** pixel-space smooth masking before FFT (convolved sharp edges into fake sidelobes), `r <= 0.48` cutoff (missed stride-2 Nyquist corner), and running on `3x` nearest-neighbor QA thumbnails (injected fake `(1/3,1/3)` grid spikes).
+
 - `certifies_zero_unknowns: false`.
