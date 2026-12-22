@@ -10,7 +10,7 @@ operator with auditable invariants and exact Toggle-OFF = 0.0 unbolting.
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 

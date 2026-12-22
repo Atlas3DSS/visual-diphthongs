@@ -1,0 +1,143 @@
+{
+  "schema": "w10_21a_atlas_eyes_reverse_lossless_pixel_ar/v1",
+  "created_utc": "2026-12-22T14:34:18Z",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "dataset": "Kodak24 lossless PNG (train=kodim01..18, unseen_test=kodim19..24, 32x32 RGB patches)",
+  "steps": 1200,
+  "batch_size": 16,
+  "bijection_sha256_proof": {
+    "kodak24_sha256_exact": "24/24",
+    "max_abs_pixel_err": 0
+  },
+  "arm0_classical_ancestors": {
+    "n_patches_32x32": 120,
+    "png_lossless_bpd": 4.6246,
+    "jpeg2000_lossless_bpd": 5.4658,
+    "loco_i_med_ycocg_bpd": 3.7256,
+    "classical_cdf53_rice_bpd": 3.875
+  },
+  "coarse_zero_hf_floor": {
+    "psnr_db": 26.717,
+    "hf_laplacian_psnr_db": 17.176,
+    "hf_laplacian_energy_ratio": 0.2706,
+    "sobel_edge_psnr_db": 23.856,
+    "sobel_edge_strength_ratio": 0.7483
+  },
+  "arm1_ostris_flat_lossless_pixel_ar": {
+    "n_params": 15743616,
+    "kv_cache_layers": 8,
+    "kv_cache_tokens": 1024,
+    "train_s": 71.4,
+    "exact_lossless_bpd": 2.8707,
+    "tail_768_bpd": 2.8484,
+    "psnr_db": 16.512,
+    "hf_laplacian_psnr_db": 16.027,
+    "hf_laplacian_energy_ratio": 0.501,
+    "sobel_edge_psnr_db": 17.96,
+    "sobel_edge_strength_ratio": 0.432,
+    "gen_ms_per_32x32_patch": 521.25,
+    "extrap_1024x1024_s": 533.76
+  },
+  "arm2_bijective_wavelet_std_ar": {
+    "n_params": 15743616,
+    "kv_cache_layers": 8,
+    "kv_cache_tokens": 1024,
+    "train_s": 70.94,
+    "exact_lossless_bpd": 3.0319,
+    "tail_768_bpd": 2.6812,
+    "psnr_db": 26.632,
+    "hf_laplacian_psnr_db": 17.101,
+    "hf_laplacian_energy_ratio": 0.2776,
+    "sobel_edge_psnr_db": 23.887,
+    "sobel_edge_strength_ratio": 0.756,
+    "gen_ms_per_32x32_patch": 540.3,
+    "extrap_1024x1024_s": 553.27
+  },
+  "arm3a_atlas_eyes_reverse_ryankim_0predkv": {
+    "n_params": 15410304,
+    "kv_cache_layers": 1,
+    "kv_cache_tokens": 256,
+    "pred_kv_cache_layers": 0,
+    "kv_memory_reduction_vs_std": "32x (1 vs 8 KV layers x 256 vs 1024 tokens)",
+    "train_s": 70.45,
+    "exact_lossless_bpd": 3.1817,
+    "state_256_bpd": 4.1254,
+    "pred_768_hf_bpd": 2.8663,
+    "psnr_db": 25.399,
+    "hf_laplacian_psnr_db": 15.283,
+    "hf_laplacian_energy_ratio": 0.6819,
+    "sobel_edge_psnr_db": 23.492,
+    "sobel_edge_strength_ratio": 0.8964,
+    "greedy_temp0_mode_collapse_check": {
+      "psnr_db": 26.714,
+      "hf_laplacian_psnr_db": 17.141,
+      "hf_laplacian_energy_ratio": 0.2779,
+      "sobel_edge_psnr_db": 23.841,
+      "sobel_edge_strength_ratio": 0.7508
+    },
+    "gen_ms_per_32x32_patch": 0.66,
+    "extrap_1024x1024_s": 0.676,
+    "speedup_vs_flat_pixel_ar": 789.8,
+    "texture_leaf_6gon_3bpw": {
+      "leaf_6gon_bytes": 5672,
+      "leaf_train_s": 0.74,
+      "peel_us": 13.94,
+      "base_hf_bpd": 3.5267,
+      "leaf_6gon_hf_bpd": 3.5846,
+      "delta_hf_bpd": 0.058,
+      "toggle_off_max_abs_diff": 0.0
+    },
+    "arm3c_fpga_ezw_opcode_and_2d_vl_ngram": {
+      "fpga_ezw_blocked_vocab_frac": 0.7819,
+      "rgb_gamut_clamped_subpixels": 1995,
+      "raw_ryankim_bpd": 3.1817,
+      "fpga_vl_ngram_fused_bpd": 3.1701,
+      "delta_vl_ngram_bpd": -0.0117,
+      "psnr_db": 25.347,
+      "hf_laplacian_psnr_db": 15.15,
+      "hf_laplacian_energy_ratio": 0.6783,
+      "sobel_edge_psnr_db": 23.524,
+      "sobel_edge_strength_ratio": 0.8982
+    }
+  },
+  "arm3b_atlas_eyes_reverse_equitz_cover_lsb": {
+    "n_params": 15410304,
+    "kv_cache_layers": 1,
+    "kv_cache_tokens": 256,
+    "pred_kv_cache_layers": 0,
+    "train_s": 68.0,
+    "exact_lossless_bpd": 3.4718,
+    "state_256_bpd": 4.1121,
+    "pred_768_hf_bpd": 3.2574,
+    "psnr_db": 25.242,
+    "hf_laplacian_psnr_db": 15.079,
+    "hf_laplacian_energy_ratio": 0.7242,
+    "sobel_edge_psnr_db": 23.577,
+    "sobel_edge_strength_ratio": 0.9058,
+    "gen_ms_per_32x32_patch": 0.66,
+    "extrap_1024x1024_s": 0.676
+  },
+  "arm4a_ostris_flat_unordered_maskgit_16step": {
+    "train_s": 76.11,
+    "psnr_db": 17.339,
+    "hf_laplacian_psnr_db": 16.32,
+    "hf_laplacian_energy_ratio": 0.3946,
+    "sobel_edge_psnr_db": 18.174,
+    "sobel_edge_strength_ratio": 0.3042,
+    "gen_ms_per_32x32_patch": 19.39,
+    "extrap_1024x1024_s": 19.86
+  },
+  "arm4b_wavelet_bijective_maskgit_16step": {
+    "train_s": 76.25,
+    "psnr_db": 26.717,
+    "hf_laplacian_psnr_db": 17.176,
+    "hf_laplacian_energy_ratio": 0.2707,
+    "sobel_edge_psnr_db": 23.856,
+    "sobel_edge_strength_ratio": 0.7488,
+    "gen_ms_per_32x32_patch": 19.85,
+    "extrap_1024x1024_s": 20.33
+  },
+  "visual_qa_png": "/tmp/w10_21/results/w10_21a_atlas_eyes_reverse_visual_qa.png",
+  "elapsed_s": 467.44,
+  "certifies_zero_unknowns": false
+}

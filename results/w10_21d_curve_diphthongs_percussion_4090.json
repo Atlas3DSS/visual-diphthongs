@@ -1,0 +1,101 @@
+{
+  "schema": "w10_21d_curve_style_diphthongs_and_percussion_hinges/v1",
+  "created_utc": "2026-12-22T15:45:01Z",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "part_a_symphonic_percussion_hinges": {
+    "test_id": "PART_A_symphonic_percussion_wrap_hinges_44p1khz",
+    "sequence": "Flute (A4 440Hz) -> [Timpani/Cymbal Wrap] -> Brass (Bb4 466.2Hz) -> [Woodblock/Snare Flam] -> Oboe+Bassoon (B4/B3)",
+    "direct_crossfade_no_hinge": {
+      "t1_flute_to_brass": {
+        "plomp_levelt_roughness": 0.01133,
+        "crest_factor": 3.378
+      },
+      "t2_brass_to_reeds": {
+        "plomp_levelt_roughness": 0.00911,
+        "crest_factor": 3.429
+      },
+      "mean_plomp_levelt_roughness": 0.01022,
+      "inter_manifold_harmonic_overlap": 0.018333
+    },
+    "naive_flat_1bit_x_notation": {
+      "t1_flute_to_brass": {
+        "plomp_levelt_roughness": 0.01135,
+        "crest_factor": 6.014
+      },
+      "t2_brass_to_reeds": {
+        "plomp_levelt_roughness": 0.00909,
+        "crest_factor": 4.071
+      },
+      "mean_plomp_levelt_roughness": 0.01022,
+      "inter_manifold_harmonic_overlap": 0.018333
+    },
+    "atlas_metered_percussion_wrap_hinge": {
+      "t1_flute_to_brass": {
+        "plomp_levelt_roughness": 0.02133,
+        "crest_factor": 3.729
+      },
+      "t2_brass_to_reeds": {
+        "plomp_levelt_roughness": 0.01305,
+        "crest_factor": 3.554
+      },
+      "mean_plomp_levelt_roughness": 0.01719,
+      "inter_manifold_harmonic_overlap": 0.0,
+      "roughness_reduction_vs_direct_pct": -68.2,
+      "roughness_reduction_vs_flat1bit_pct": -68.2
+    },
+    "notation_erasure_audit": {
+      "flat_1bit_x_bits_per_hinge": 1,
+      "physical_hinge_steering_dof": 6,
+      "perceptual_jnd_bits_per_hinge_8bit_per_dof": 48,
+      "information_erasure_ratio": "48x"
+    },
+    "pass": false
+  },
+  "part_b_visual_curve_and_hinge": {
+    "test_id": "PART_B_visual_curve_impasto_and_percussive_hinge",
+    "chart_transition_mud_and_coherence": {
+      "naive_fade_p10_chroma_saturation": 0.0691,
+      "percussive_hinge_p10_chroma_saturation": 0.5049,
+      "chroma_mud_avoided_ratio": 7.311,
+      "near_seam_ref_stroke_coherence": 0.856,
+      "near_seam_naive_fade_coherence": 0.7601,
+      "near_seam_percussive_hinge_coherence": 0.8402,
+      "near_seam_naive_orientation_err": 0.4121,
+      "near_seam_hinge_orientation_err": 0.2662
+    },
+    "impasto_2p5d_raking_light_kodim19": {
+      "flat_pixel_raking_response_l1": 0.0,
+      "curve_2p5d_normal_raking_response_l1": 0.0533
+    },
+    "pass": true
+  },
+  "part_c_live_gpu_flat_vs_curve_diphthongs": {
+    "n_unseen_patches": 96,
+    "arm1_flat_ll_3ch": {
+      "in_cond_channels": 3,
+      "train_s": 33.56,
+      "exact_hf_bpd": 3.6908,
+      "psnr_db": 24.494,
+      "brushstroke_orientation_l1_err": 0.4533,
+      "brushstroke_coherence_l1_err": 0.1762,
+      "impasto_2p5d_normal_cos_sim": 0.98506,
+      "percussive_hinge_edge_sharpness_ratio": 0.688
+    },
+    "arm2_curve_manifold_ll_11ch": {
+      "in_cond_channels": 11,
+      "train_s": 35.47,
+      "exact_hf_bpd": 3.696,
+      "psnr_db": 24.612,
+      "brushstroke_orientation_l1_err": 0.4328,
+      "brushstroke_coherence_l1_err": 0.1653,
+      "impasto_2p5d_normal_cos_sim": 0.98534,
+      "percussive_hinge_edge_sharpness_ratio": 0.6907
+    },
+    "delta_exact_hf_bpd": 0.0052,
+    "delta_orientation_err": -0.0205,
+    "delta_normal_cos_sim": 0.00028
+  },
+  "visual_qa_png": "/tmp/w10_21/results/w10_21d_curve_diphthongs_percussion_qa.png",
+  "elapsed_s": 234.64,
+  "certifies_zero_unknowns": false
+}

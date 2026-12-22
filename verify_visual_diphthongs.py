@@ -13,6 +13,7 @@ import json
 import math
 import re
 import sys
+import typing
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,7 @@ sys.path.insert(0, str(REPO))
 from visual_diphthongs.layer0_opcodes import (
     cdf53_2d_fwd_int,
     cdf53_2d_inv_int,
+    framers_4mat_dicke_ker_ll_blend,
     op_mueller_polarizer_gate,
     rgb_to_ycocg_r,
     ycocg_r_to_rgb,
@@ -57,6 +59,9 @@ def check_public_hygiene() -> None:
 
 
 def check_live_layer0_math() -> None:
+    hints = typing.get_type_hints(framers_4mat_dicke_ker_ll_blend)
+    assert "simplex_weights" in hints, "typing.get_type_hints failed on framers_4mat_dicke_ker_ll_blend"
+
     rng = np.random.default_rng(7)
     img = rng.integers(0, 256, size=(64, 64, 3), dtype=np.uint8)
     ll, lh, hl, hh = cdf53_2d_fwd_int(rgb_to_ycocg_r(img))
@@ -67,7 +72,7 @@ def check_live_layer0_math() -> None:
     out, n_blk, idem = op_mueller_polarizer_gate(stokes, angle_rad=math.pi / 5.0)
     assert n_blk == 2, f"Expected 2 Stokes blocks, got {n_blk}"
     assert idem < 1e-15, f"Malus idempotence failed: {idem}"
-    print(f"  [LAYER0] Exact bijection 0 err | Mueller 2/2 blocked | Malus ||M^2-M||={idem:.2e}")
+    print(f"  [LAYER0] Exact bijection 0 err | get_type_hints OK | Mueller 2/2 blocked | Malus ||M^2-M||={idem:.2e}")
 
 
 def check_results_json() -> None:
@@ -86,7 +91,20 @@ def check_results_json() -> None:
     for dk, dv in t5["sovereign_local_artist_packs"].items():
         assert dv["toggle_off_diff"] == 0.0, f"Toggle-OFF failed for {dk}"
         assert dv["delta_bpd"] < 0.0, f"Expected lossless bpd gain for {dk}"
-    print("  [JSON] Verified VD-T1..VD-T5 (pvft_visual_diphthongs_01.json, certifies_zero_unknowns=false)")
+
+    # Verify companion W10-21A/B/C(V100)/D sealed evidence JSONs
+    for rel in (
+        "results/w10_21a_atlas_eyes_reverse_lossless_pixel_ar_4090.json",
+        "results/w10_21b_prod_vae_killer_plato_leaf_showdown_bw.json",
+        "results/w10_21c_v2_visual_diphthongs_v100.json",
+        "results/w10_21d_curve_diphthongs_percussion_4090.json",
+    ):
+        obj = json.loads((REPO / rel).read_text())
+        assert obj["certifies_zero_unknowns"] is False, f"{rel} missing certifies_zero_unknowns=false"
+    w21b = json.loads((REPO / "results/w10_21b_prod_vae_killer_plato_leaf_showdown_bw.json").read_text())
+    assert w21b["results"]["path_b1_flux2_plus_atlas_6gon_leaf"]["toggle_off_max_abs_diff"] == 0.0
+    assert w21b["results"]["path_b1_ostris_di16_plus_atlas_6gon_leaf"]["toggle_off_max_abs_diff"] == 0.0
+    print("  [JSON] Verified VD-T1..VD-T5 + W10-21A/B/C(V100)/D (all certifies_zero_unknowns=false)")
 
 
 def main() -> int:

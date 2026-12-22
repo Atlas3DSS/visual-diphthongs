@@ -27,15 +27,18 @@ Every atomic mathematical, physical, artistic, and linguistic primitive combined
 - **Hendrik Bode (1945):** Sensitivity conservation (waterbed integral).
 - **S. Pancharatnam (1956):** Geometric holonomy phase on the Poincaré sphere.
 
-### Wavelets, Bijective Lifting, Texture Adjacency & Compression
+### Wavelets, Bijective Lifting, Texture Adjacency, Structure Tensors & Compression
 - **Claude E. Shannon (1948):** Source entropy and rate-distortion theory.
 - **Bela Julesz (1962, 1981):** Preattentive texture statistics and elemental *textons*.
+- **Reinier Plomp & Willem J. M. Levelt (1965)** & **William A. Sethares (1993):** Critical-band sensory dissonance / harmonic roughness kernels.
 - **Robert M. Haralick (1973):** Gray-Level Co-occurrence Matrix (`GLCM`) spatial transition statistics.
 - **Richard M. Stallman & Gerald Jay Sussman (1977):** Dependency-directed nogood exclusion constraints.
 - **John G. Cleary & Ian H. Witten (1984):** Prediction by Partial Matching (`PPM`) exact local `n`-gram context tables.
+- **Josef Bigun & Gösta H. Granlund (1987)** & **Hans Knutsson (1989):** Local orientation structure tensors for anisotropic directional flow.
 - **J. H. Conway & N. J. A. Sloane (1988):** Low-bit hexagonal/2D lattice quantization.
 - **William H. R. Equitz & Thomas M. Cover (1991):** Successive refinement of information.
 - **Jerome M. Shapiro (1993):** Embedded Zerotrees of Wavelet Coefficients (`EZW`).
+- **Marcelo J. Weinberger, Gadiel Seroussi & Guillermo Sapiro (1996/2000):** `LOCO-I` / `JPEG-LS` lossless image compression baseline.
 - **Wim Sweldens (1996)** & **Calderbank, Daubechies, Sweldens & Yeo (1998):** Integer-to-integer lifting scheme (`CDF 5/3` exact bijection).
 - **Alexei A. Efros & Thomas K. Leung (1999):** Non-parametric local-neighborhood texture synthesis.
 - **Javier Portilla & Eero P. Simoncelli (2000):** Parametric texture synthesis via joint multi-scale wavelet statistics.
@@ -45,7 +48,9 @@ Every atomic mathematical, physical, artistic, and linguistic primitive combined
 - **Clifford Geertz (1973):** *The Interpretation of Cultures* — thick description preserving local particularity rather than flattening to universals.
 - **William Labov (2001, 2006)**, **Felicity Cox & Sallyanne Palethorpe (2007)**, **Jonathan Harrington (2006):** Acoustic-phonetic vowel-glide diphthong formant trajectories across regional English dialects.
 
-## 2. Contemporary Builders Credited at Point of Use
+## 2. Contemporary Builders & Baselines Credited at Point of Use
+- **Stanford Hazy Research:** Coined the `"Plato's Key"` terminology referenced in alignment baselines.
 - **Ostris (`@ostrisai`):** Open pixel-space autoregressive & unordered MaskGIT tokenizer experiments (`ostris/ostris_mgit_preview`, `ostris/ostris_tokenizer_di16_v1`) that sparked the lossless pixel-space high-frequency investigation.
+- **Black Forest Labs (`Flux2_VAE`), Alibaba Qwen (`Qwen-Image 2.1 VAE`), MiniMax (`H3 Image VAE`), Stability AI (`SDXL VAE`):** External frozen VAE baselines benchmarked verbatim on unseen `Kodak24` in `W10-21B`.
 - **Ryan Kim:** State/Prediction tower separation inspiring our `0`-Pred-KV high-frequency architecture.
 - **Eastman Kodak Company:** Public lossless `Kodak24` image benchmark (`kodim01.png`–`kodim24.png`).
