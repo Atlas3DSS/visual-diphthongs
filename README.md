@@ -1,6 +1,7 @@
 # Visual Diphthongs: Pre-Downcast Fractionalized Color-Blending Manifolds, Layer-0 Art-Theory Opcodes, Production VAE Lossless-Closure Audits, and the Pixel-Linguistic `PVF-T` Bridge
 
 **Repository:** `Atlas3DSS/visual-diphthongs` (`PVFT-VISUAL-DIPHTHONGS-01` + `W10-21A/B/C/D`)  
+**License:** Apache-2.0 (see [`LICENSE`](LICENSE))  
 **Hugging Face Mirror:** [datasets/Atlas3D/visual-diphthongs](https://huggingface.co/datasets/Atlas3D/visual-diphthongs)  
 **Companion Thesis Tracks:** [`Atlas3DSS/unlv-masters-thesis`](https://github.com/Atlas3DSS/unlv-masters-thesis) (`01_anthropology_linguistics`, `02_machine_learning`, `06_falsification_and_prior_updates`, `07_mathematics_quotient_manifold_bridges`)  
 **Sister Primitives:** [`Atlas3DSS/dickes-switch`](https://github.com/Atlas3DSS/dickes-switch), [`Atlas3DSS/platos-kaleidoscope`](https://github.com/Atlas3DSS/platos-kaleidoscope), [`Atlas3DSS/monkey-fleas`](https://github.com/Atlas3DSS/monkey-fleas), [`Atlas3DSS/quotient-manifold-bridges`](https://github.com/Atlas3DSS/quotient-manifold-bridges)  
@@ -29,8 +30,8 @@ Source: [`results/w10_21b_prod_vae_killer_plato_leaf_showdown_bw.json`](results/
 
 | Model | Weights | `ms/512` | PSNR (`dB`) | `HF Lap PSNR` | `HF Energy` | `Sobel Str` | **Lossless Residual / Total (`bpd`)** |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| *Reference: Classical `LOCO-I` (1996, 0 weights, raw lossless)* | `0 MB` | — | lossless | lossless | `1.000` | `1.000` | **`3.726` total** |
-| *Reference: Atlas Reverse `15M` (`0`-Pred-KV + Layer-0 VL/EZW, raw lossless)* | `~60 MB` | — | lossless | lossless | `1.000` | `1.000` | **`3.170` total** |
+| *Reference: Classical `LOCO-I` (1996, 0 weights, raw lossless)* | `0 MB` | unmeasured (CPU) | lossless | lossless | `1.000` | `1.000` | **`3.726` total** |
+| *Reference: Atlas Reverse `15M` (`0`-Pred-KV + Layer-0 VL/EZW, raw lossless)* | `~60 MB` | unmeasured at `512x512` (`0.66 ms`/`32x32` patch, RTX 4090) | lossless | lossless | `1.000` | `1.000` | **`3.170` total** |
 | **`Flux2_VAE`** (`84.1M`, Black Forest Labs) | `336.2 MB` | `56.0` | **`33.80`** | `21.75` | `0.993` | `0.990` | **`3.812` residual** |
 | **`QwenImage_2p1_VAE`** (`337.7M`, Alibaba Qwen) | `675.5 MB` | `213.6` | `32.13` | `20.39` | `0.763` | `0.930` | **`3.894` residual** |
 | **`Ostris_DI16_v1`** (`129.1M`, `0.166 bpd` FSQ) | `~516 MB` | **`26.9`** | `26.50` | `17.13` | `0.711` | `0.885` | **`4.695` residual** |
@@ -41,7 +42,7 @@ Source: [`results/w10_21b_prod_vae_killer_plato_leaf_showdown_bw.json`](results/
 ### Three Honest `S=0` Catches Observed Directly in Visual QA
 1. **`SDXL_VAE` (`3_SDXL_VAE`, solid black column in QA PNG):** `stabilityai/sdxl-vae` overflowed in `fp16` (`NaN -> black 0`, `5.29 dB`, `0.0` HF energy); requires `fp32` (excluded from comparisons above).
 2. **`20.4 KB` MSE Graft Denoise-vs-Blur Tradeoff (`5_Flux2+AtlasLeaf`, `6_DI16+AtlasLeaf`):** Training the `20.4 KB` `6-gon` wavelet leaf with deterministic L1/MSE regression in `2.6–3.4 s` improved PSNR (`+0.16` / `+0.36 dB`) and `HF Lap PSNR` (`+0.51` / `+0.89 dB`, `Toggle-OFF = 0.0`) by cleaning VAE ringing, **but** attenuated high-frequency energy (`0.993 -> 0.739` on `Flux2`, `0.711 -> 0.328` on `Ostris DI16`) — directly confirming why HF grafts require categorical 4-pass diphthong sampling rather than MSE regression.
-3. **`Path B2` Frozen `Qwen3.5-0.8B` Alignment (`Plato's Key` — coined by Stanford Hazy Research):** Skipped on devbox because `/mnt/nvme/models/Qwen3.5-0.8B` resides on `v100`.
+3. **`Path B2` Frozen `Qwen3.5-0.8B` Alignment (`Plato's Key` — coined by Stanford Hazy Research):** Skipped in this benchmark run because optional `$QWEN_MODEL_DIR` (`Qwen3.5-0.8B`) weights were not mounted on the benchmark host.
 4. **Notable External Contrast:** Ostris's `0.166 bpd` discrete FSQ tokenizer (`26.9 ms/512`, `26.50 dB`) beat the `1.17 GB` `MiniMax H3 Image VAE` (`577.6 ms/512`, `25.85 dB`) by `+0.65 dB` at `21.4x` lower latency.
 
 ---
@@ -73,6 +74,8 @@ with $\|\text{LL}(I_{\text{plausible}}) - \text{LL}(I_{\text{anchor}})\|_{\infty
 ---
 
 ## 5. Reproduce & Verify Locally
+
+**Reference CPU Environment (`VD-T1..VD-T4`):** Measured on `AMD Ryzen 9 5900XT 16-Core Processor` (`16C/32T`, `62 GiB` host RAM, Ubuntu 24.04 Linux `6.8.0-149-generic`, Python `3.12.3`, NumPy `2.4.2`): `experiments/run_pvft_visual_diphthongs.py` completes in `0.38 s` internal (`0.49 s` process wall; archived JSON `0.40 s`) with `80.1 MiB` (`82,036 KiB`) peak RSS. GPU runs in `results/w10_21*.json` record their exact silicon (`NVIDIA RTX PRO 6000 Blackwell Workstation Edition` `97,887 MiB` VRAM, `NVIDIA GeForce RTX 4090`, and `Tesla V100 sm_70`); `Atlas Reverse 15M` latency was measured at `0.66 ms` per `32x32` patch on RTX 4090 (`512x512` single-pass latency unmeasured).
 
 ```bash
 python3 -B experiments/run_pvft_visual_diphthongs.py \
