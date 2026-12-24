@@ -21,9 +21,42 @@ Verified S=0 design invariants (W10-22E v2 + v2.1 cross-project hardening):
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
+
+
+@lru_cache(maxsize=16)
+def _lattice_geometry_lut(
+    H: int, W: int, n_rings: int
+) -> tuple[np.ndarray, tuple[tuple[np.ndarray, np.ndarray | None], ...], np.ndarray, np.ndarray | None]:
+    """T1 geometry LUT: precomputed Hann window, radial ring masks, reflection indices, and Nyquist mask."""
+    win = np.outer(np.hanning(H), np.hanning(W))
+    fy = np.fft.fftshift(np.fft.fftfreq(H))[:, None]
+    fx = np.fft.fftshift(np.fft.fftfreq(W))[None, :]
+    r = np.sqrt(fx ** 2 + fy ** 2)
+    abs_fx = np.abs(fx)
+    abs_fy = np.abs(fy)
+    diag_ok = (abs_fx >= 0.04) & (abs_fy >= 0.04)
+    axial_ok = (abs_fx < 0.015) | (abs_fy < 0.015)
+
+    r_edges = np.linspace(0.10, 0.715, n_rings + 1)
+    ring_masks: list[tuple[np.ndarray, np.ndarray | None]] = []
+    for k in range(n_rings):
+        ra = (r >= r_edges[k]) & (r < r_edges[k + 1])
+        r2 = ra & diag_ok
+        if int(np.sum(r2)) >= 8:
+            rax = ra & axial_ok
+            ring_masks.append((r2, rax if bool(np.any(rax)) else None))
+
+    idx_flip = ((-np.arange(H)) % H) if (H % 2 == 0) else (H - 1 - np.arange(H))
+    outer_mask: np.ndarray | None = None
+    if (H % 2 == 0) and (W % 2 == 0):
+        om = (r >= 0.38) & (r <= 0.52) & diag_ok
+        if bool(np.any(om)):
+            outer_mask = om
+    return win, tuple(ring_masks), idx_flip, outer_mask
 
 
 def _extract_luma_unscaled(arr: np.ndarray) -> tuple[np.ndarray, bool]:
@@ -92,34 +125,23 @@ def residual_lattice_gate_np(
         }
 
     res = res - float(np.mean(res))
-    win = np.outer(np.hanning(H), np.hanning(W))
+    win, ring_masks, idx_flip, outer_mask = _lattice_geometry_lut(H, W, n_rings)
     P = np.abs(np.fft.fftshift(np.fft.fft2(res * win))) ** 2
-
-    fy = np.fft.fftshift(np.fft.fftfreq(H))[:, None]
-    fx = np.fft.fftshift(np.fft.fftfreq(W))[None, :]
-    r = np.sqrt(fx ** 2 + fy ** 2)
 
     W2 = np.zeros_like(P)
     Wax = np.zeros_like(P)
-    r_edges = np.linspace(0.10, 0.715, n_rings + 1)
-    for k in range(n_rings):
-        ra = (r >= r_edges[k]) & (r < r_edges[k + 1])
-        r2 = ra & (np.abs(fx) >= 0.04) & (np.abs(fy) >= 0.04)
-        if int(np.sum(r2)) >= 8:
-            med = float(np.median(P[r2])) + 1e-18
-            W2[r2] = P[r2] / med
-            rax = ra & ((np.abs(fx) < 0.015) | (np.abs(fy) < 0.015))
-            if np.any(rax):
-                Wax[rax] = P[rax] / med
+    for r2, rax in ring_masks:
+        med = float(np.median(P[r2])) + 1e-18
+        W2[r2] = P[r2] / med
+        if rax is not None:
+            Wax[rax] = P[rax] / med
 
     # Exact fftshift frequency reflection fy -> -fy for BOTH even and odd H (0.00e+00 err)
-    idx_flip = ((-np.arange(H)) % H) if (H % 2 == 0) else (H - 1 - np.arange(H))
     W4 = np.minimum(W2, W2[idx_flip, :])
 
     # Self-conjugate Nyquist corner (-0.5, -0.5) at index (0, 0) exists strictly when both H and W are even
     if (H % 2 == 0) and (W % 2 == 0):
-        outer_mask = (r >= 0.38) & (r <= 0.52) & (np.abs(fx) >= 0.04) & (np.abs(fy) >= 0.04)
-        outer_med = float(np.median(P[outer_mask])) + 1e-18 if np.any(outer_mask) else 1e-18
+        outer_med = float(np.median(P[outer_mask])) + 1e-18 if outer_mask is not None else 1e-18
         nyq_corner_z = float(P[0, 0] / outer_med)
     else:
         nyq_corner_z = 0.0

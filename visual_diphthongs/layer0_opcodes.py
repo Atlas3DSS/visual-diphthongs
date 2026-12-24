@@ -91,11 +91,13 @@ def _cdf53_1d_inv_int(s: np.ndarray, d: np.ndarray) -> np.ndarray:
     return out
 
 
-def cdf53_2d_fwd_int(img: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def _cdf53_2d_fwd(
+    img: np.ndarray, fwd_1d
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     x = np.transpose(img, (2, 0, 1))
-    sr, dr = _cdf53_1d_fwd_int(x)
-    ll_t, lh_t = _cdf53_1d_fwd_int(np.transpose(sr, (0, 2, 1)))
-    hl_t, hh_t = _cdf53_1d_fwd_int(np.transpose(dr, (0, 2, 1)))
+    sr, dr = fwd_1d(x)
+    ll_t, lh_t = fwd_1d(np.transpose(sr, (0, 2, 1)))
+    hl_t, hh_t = fwd_1d(np.transpose(dr, (0, 2, 1)))
     return (
         np.transpose(ll_t, (2, 1, 0)),
         np.transpose(lh_t, (2, 1, 0)),
@@ -104,11 +106,21 @@ def cdf53_2d_fwd_int(img: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarra
     )
 
 
-def cdf53_2d_inv_int(ll: np.ndarray, lh: np.ndarray, hl: np.ndarray, hh: np.ndarray) -> np.ndarray:
-    sr_t = _cdf53_1d_inv_int(np.transpose(ll, (2, 1, 0)), np.transpose(lh, (2, 1, 0)))
-    dr_t = _cdf53_1d_inv_int(np.transpose(hl, (2, 1, 0)), np.transpose(hh, (2, 1, 0)))
-    x = _cdf53_1d_inv_int(np.transpose(sr_t, (0, 2, 1)), np.transpose(dr_t, (0, 2, 1)))
+def _cdf53_2d_inv(
+    ll: np.ndarray, lh: np.ndarray, hl: np.ndarray, hh: np.ndarray, inv_1d
+) -> np.ndarray:
+    sr_t = inv_1d(np.transpose(ll, (2, 1, 0)), np.transpose(lh, (2, 1, 0)))
+    dr_t = inv_1d(np.transpose(hl, (2, 1, 0)), np.transpose(hh, (2, 1, 0)))
+    x = inv_1d(np.transpose(sr_t, (0, 2, 1)), np.transpose(dr_t, (0, 2, 1)))
     return np.transpose(x, (1, 2, 0))
+
+
+def cdf53_2d_fwd_int(img: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    return _cdf53_2d_fwd(img, _cdf53_1d_fwd_int)
+
+
+def cdf53_2d_inv_int(ll: np.ndarray, lh: np.ndarray, hl: np.ndarray, hh: np.ndarray) -> np.ndarray:
+    return _cdf53_2d_inv(ll, lh, hl, hh, _cdf53_1d_inv_int)
 
 
 def _cdf53_1d_fwd_float(x: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
@@ -134,23 +146,11 @@ def _cdf53_1d_inv_float(s: np.ndarray, d: np.ndarray) -> np.ndarray:
 
 def cdf53_2d_fwd_float(img: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Exact pre-downcast float64 CDF 5/3 lifting (zero rounding loss, exact linear algebra)."""
-    x = np.transpose(img, (2, 0, 1))
-    sr, dr = _cdf53_1d_fwd_float(x)
-    ll_t, lh_t = _cdf53_1d_fwd_float(np.transpose(sr, (0, 2, 1)))
-    hl_t, hh_t = _cdf53_1d_fwd_float(np.transpose(dr, (0, 2, 1)))
-    return (
-        np.transpose(ll_t, (2, 1, 0)),
-        np.transpose(lh_t, (2, 1, 0)),
-        np.transpose(hl_t, (2, 1, 0)),
-        np.transpose(hh_t, (2, 1, 0)),
-    )
+    return _cdf53_2d_fwd(img, _cdf53_1d_fwd_float)
 
 
 def cdf53_2d_inv_float(ll: np.ndarray, lh: np.ndarray, hl: np.ndarray, hh: np.ndarray) -> np.ndarray:
-    sr_t = _cdf53_1d_inv_float(np.transpose(ll, (2, 1, 0)), np.transpose(lh, (2, 1, 0)))
-    dr_t = _cdf53_1d_inv_float(np.transpose(hl, (2, 1, 0)), np.transpose(hh, (2, 1, 0)))
-    x = _cdf53_1d_inv_float(np.transpose(sr_t, (0, 2, 1)), np.transpose(dr_t, (0, 2, 1)))
-    return np.transpose(x, (1, 2, 0))
+    return _cdf53_2d_inv(ll, lh, hl, hh, _cdf53_1d_inv_float)
 
 
 # ---------------------------------------------------------------------------
@@ -224,6 +224,14 @@ def op_chiaroscuro_chevreul_lock(
     return out, blocked
 
 
+_SRGB_TO_XYZ_M_T = np.array([
+    [0.4124564, 0.3575761, 0.1804375],
+    [0.2126729, 0.7151522, 0.0721750],
+    [0.0193339, 0.1191920, 0.9503041],
+], dtype=np.float64).T.copy()
+_SRGB_TO_XYZ_M_T.flags.writeable = False
+
+
 def op_macadam_jnd_distance(rgb_a: np.ndarray, rgb_b: np.ndarray) -> np.ndarray:
     """
     OP_MACADAM_JND_METRIC (Schrodinger 1920; CIE 1931; MacAdam 1942):
@@ -232,15 +240,9 @@ def op_macadam_jnd_distance(rgb_a: np.ndarray, rgb_b: np.ndarray) -> np.ndarray:
     pre-downcast blends can distinguish trichromatic metamers (<1 JND) from true
     chromatic glides (>1 JND).
     """
-    M = np.array([
-        [0.4124564, 0.3575761, 0.1804375],
-        [0.2126729, 0.7151522, 0.0721750],
-        [0.0193339, 0.1191920, 0.9503041],
-    ], dtype=np.float64)
-
     def to_xyY(rgb: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         lin = np.clip(rgb.astype(np.float64), 0.0, 1.0) ** 2.2
-        xyz = lin @ M.T
+        xyz = lin @ _SRGB_TO_XYZ_M_T
         s = np.maximum(xyz.sum(axis=-1), 1e-8)
         return xyz[..., 0] / s, xyz[..., 1] / s, xyz[..., 1]
 
